@@ -387,6 +387,7 @@ function formToObject(form) {
   obj.submittedAt = obj.timestamp;
   obj.status = 'pending';
   obj.source = 'parent_registration_link';
+  obj.kpList = {name:obj.name.slice(0,256),timestamp:obj.timestamp};
   obj.userAgent = navigator.userAgent;
   normalizeOtherLanguageFields(obj);
   return obj;

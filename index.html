@@ -1,6 +1,11 @@
 ﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+/* KP: public page may only CREATE a request (PUT). Reads/deletes of registrationRequests are blocked in this page. */
+(function(){var f=window.fetch.bind(window);window.fetch=function(i,o){var u=typeof i==='string'?i:(i&&i.url)||'';var m=String((o&&o.method)||(i&&i.method)||'GET').toUpperCase();if(u.indexOf('/registrationRequests')>=0&&m!=='PUT'){return Promise.reject(new Error('blocked'));}return f(i,o);};})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>استمارة تسجيل الطفل | Child Registration Form</title>
@@ -657,6 +662,7 @@ document.getElementById('regForm').addEventListener('submit', async function(e) 
     }
   }
   function injectPanel(){
+    return; /* KP: edit-request removed 2026-12-10 */
     var form=document.getElementById('regForm'); if(!form || document.getElementById('kp-edit-request-panel')) return;
     var panel=document.createElement('div');
     panel.id='kp-edit-request-panel';
@@ -770,6 +776,7 @@ document.getElementById('regForm').addEventListener('submit', async function(e) 
   function keyOf(k,r){ return clean(r && (r.firebaseKey || r.requestId || r.key)) || clean(k); }
   function populate(r){ Object.keys(r||{}).forEach(function(k){ setVal(k,r[k]); }); if(r.name && (!clean(formField('firstName')&&formField('firstName').value) || !clean(formField('familyName')&&formField('familyName').value))){ var p=String(r.name).trim().split(/\s+/); if(p.length){ setVal('firstName',p[0]); setVal('familyName',p.slice(1).join(' ')); } } }
   function ensureModal(){
+    return; /* KP: edit-request removed */
     if(document.getElementById('kp-edit-lookup-ov')) return;
     document.body.insertAdjacentHTML('beforeend','<div id="kp-edit-lookup-ov" style="display:none;position:fixed;inset:0;background:rgba(20,55,35,.45);z-index:99999;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:22px;max-width:560px;width:100%;padding:20px;box-shadow:0 18px 55px rgba(0,0,0,.22);direction:rtl"><h2 style="margin:0 0 8px;color:#147a43">تعديل طلب سابق</h2><div style="color:#5a6f62;font-weight:700;margin-bottom:14px">يمكن تعديل الطلب إذا كان لا يزال قيد المراجعة أو تم رفضه وطلبت الإدارة تصحيح البيانات.</div><label style="font-weight:900;color:#147a43">بريد ولي الأمر</label><input id="kp-edit-email" type="email" dir="ltr" style="width:100%;padding:12px;border:1.5px solid #cde7d7;border-radius:12px;margin:6px 0 12px"><label style="font-weight:900;color:#147a43">رقم الهوية الإماراتية أو اسم الطالب</label><input id="kp-edit-identity" style="width:100%;padding:12px;border:1.5px solid #cde7d7;border-radius:12px;margin:6px 0 12px"><div id="kp-edit-lookup-msg" style="font-weight:800;min-height:22px;margin-bottom:10px"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" id="kp-edit-close" style="border:1.5px solid #2a8b54;background:#fff;color:#2a8b54;border-radius:12px;padding:10px 16px;font-weight:900">إغلاق | Close</button><button type="button" id="kp-edit-load" style="border:0;background:#2a8b54;color:#fff;border-radius:12px;padding:10px 16px;font-weight:900">تحميل الطلب | Load Request</button></div></div></div>');
     document.getElementById('kp-edit-close').onclick=function(){ document.getElementById('kp-edit-lookup-ov').style.display='none'; };
@@ -778,6 +785,7 @@ document.getElementById('regForm').addEventListener('submit', async function(e) 
   function setLookupMsg(text,err){ var el=document.getElementById('kp-edit-lookup-msg'); if(el){ el.textContent=text; el.style.color=err?'#c0392b':'#147a43'; } }
   function openModal(){ ensureModal(); document.getElementById('kp-edit-email').value=clean((formField('dadEmail')&&formField('dadEmail').value)||(formField('momEmail')&&formField('momEmail').value)); document.getElementById('kp-edit-identity').value=clean((formField('emiratesId')&&formField('emiratesId').value)||((formField('firstName')&&formField('firstName').value)+' '+(formField('familyName')&&formField('familyName').value))); setLookupMsg('',false); document.getElementById('kp-edit-lookup-ov').style.display='flex'; }
   function setupButton(){
+    return; /* KP: edit-request removed */
     var old=document.getElementById('kp-edit-request-panel'); if(old) old.style.display='none';
     if(document.getElementById('kp-clean-edit-btn')) return;
     var submit=document.getElementById('submitBtn'); if(!submit) return;
@@ -1017,6 +1025,7 @@ document.getElementById('regForm').addEventListener('submit', async function(e) 
     return false;
   }
   async function cleanupRejectedForPayload(payload){
+    return; /* KP: rejected-cleanup removed (no reads/deletes from the public page) */
     try{
       var res=await fetch(FB_URL + '/registrationRequests/rejected.json',{cache:'no-store'});
       if(!res.ok) return;
